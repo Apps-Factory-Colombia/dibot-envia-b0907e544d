@@ -1,5 +1,7 @@
-/**
- * Empty schema by design. The app builder adds the domain tables required by
- * each product before running `bun run db:push`.
- */
-export {}
+import { integer, sqliteTable, text, real } from 'drizzle-orm/sqlite-core'
+
+export const users = sqliteTable('users', { id: integer('id').primaryKey({ autoIncrement: true }), name: text('name').notNull(), email: text('email').notNull().unique(), phone: text('phone') })
+export const addresses = sqliteTable('addresses', { id: integer('id').primaryKey({ autoIncrement: true }), userId: integer('user_id').notNull(), label: text('label').notNull(), street: text('street').notNull(), city: text('city').notNull(), postalCode: text('postal_code').notNull(), isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false) })
+export const shipments = sqliteTable('shipments', { id: integer('id').primaryKey({ autoIncrement: true }), userId: integer('user_id').notNull(), trackingCode: text('tracking_code').notNull().unique(), origin: text('origin').notNull(), destination: text('destination').notNull(), recipient: text('recipient').notNull(), packageType: text('package_type').notNull(), weight: real('weight').notNull(), pickupDate: text('pickup_date').notNull(), deliveryMethod: text('delivery_method').notNull(), status: text('status').notNull().default('created'), eta: text('eta'), cost: real('cost').notNull().default(0), createdAt: text('created_at').notNull() })
+export const shipmentEvents = sqliteTable('shipment_events', { id: integer('id').primaryKey({ autoIncrement: true }), shipmentId: integer('shipment_id').notNull(), status: text('status').notNull(), title: text('title').notNull(), detail: text('detail').notNull(), happenedAt: text('happened_at').notNull() })
+export const deliveryQuotes = sqliteTable('delivery_quotes', { id: integer('id').primaryKey({ autoIncrement: true }), shipmentId: integer('shipment_id').notNull(), method: text('method').notNull(), amount: real('amount').notNull(), eta: text('eta').notNull() })

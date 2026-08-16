@@ -1,0 +1,6 @@
+import 'dotenv/config'
+import { db } from './db/client'
+import { shipments } from './db/schema'
+import { eq } from 'drizzle-orm'
+const run = async () => { const owner = (await db.select().from(shipments).limit(1))[0]; if (!owner) throw new Error('Seed required before smoke'); const code = `SMOKE-${Date.now()}`; let id: number | undefined; try { const [created] = await db.insert(shipments).values({ userId: owner.userId, trackingCode: code, origin: 'Smoke origen', destination: 'Smoke destino', recipient: 'Smoke', packageType: 'Sobre', weight: 0.2, pickupDate: 'Ahora', deliveryMethod: 'Standard', status: 'created', eta: 'Pronto', cost: 2, createdAt: new Date().toISOString() }).returning(); id = created.id; const read = await db.select().from(shipments).where(eq(shipments.id, id)); if (!read.length) throw new Error('read failed'); await db.update(shipments).set({ status: 'in_transit' }).where(eq(shipments.id, id)); const updated = await db.select().from(shipments).where(eq(shipments.id, id)); if (updated[0]?.status !== 'in_transit') throw new Error('update failed'); await db.delete(shipments).where(eq(shipments.id, id)); console.log('CRUD smoke passed') } finally { if (id) await db.delete(shipments).where(eq(shipments.id, id)) } }
+run().catch((e) => { console.error(e); process.exit(1) })
